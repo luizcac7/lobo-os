@@ -1,0 +1,7 @@
+{
+  "policies": {
+    "Homepage": { "URL": "https://www.google.com", "StartPage": "homepage" },
+    "SearchEngines": { "Default": "Google" },
+    "OverrideFirstRunPage": ""
+  }
+}
