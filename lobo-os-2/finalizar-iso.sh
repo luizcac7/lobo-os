@@ -19,10 +19,11 @@ RELENG="/usr/share/archiso/configs/releng"
 if [ ! -f "$AQUI/lobo-os.png" ]; then
   cat "$AQUI"/lobo-os.png.b64.part* | base64 -d > "$AQUI/lobo-os.png"
 fi
-mkdir -p "$AQUI/rootfs/usr/share/backgrounds"
+mkdir -p "$AQUI/rootfs/usr/share/backgrounds/lobo"
 [ -f "$AQUI/rootfs/usr/share/backgrounds/lobo-os.png" ] || cp "$AQUI/lobo-os.png" "$AQUI/rootfs/usr/share/backgrounds/lobo-os.png"
+[ -f "$AQUI/rootfs/usr/share/backgrounds/lobo/lobo-os.png" ] || cp "$AQUI/lobo-os.png" "$AQUI/rootfs/usr/share/backgrounds/lobo/lobo-os.png"
 
-for f in pacotes.txt construir-chrome.sh instalar.sh lobo-os.png rootfs/etc/skel/.config/niri/config.kdl; do
+for f in pacotes.txt construir-aur.sh instalar.sh lobo-os.png rootfs/etc/skel/.config/niri/config.kdl; do
   [ -f "$AQUI/$f" ] || die "falta o arquivo $f nesta pasta"
 done
 
@@ -52,13 +53,16 @@ mkdir -p "$WORK" "$OUT"
 log "2. Ajustando pacotes"
 { echo; cat "$AQUI/pacotes.txt"; } >> "$PROFILE/packages.x86_64"
 REPO=""
-if [ "${SEM_CHROME:-0}" != 1 ]; then
-  log "2b. Montando o Google Chrome"
+pacotes_aur=()
+[ "${SEM_VICINAE:-0}" = 1 ] || pacotes_aur+=(vicinae-bin)
+[ "${SEM_CHROME:-0}" = 1 ] || pacotes_aur+=(google-chrome)
+if [ "${#pacotes_aur[@]}" -gt 0 ]; then
+  log "2b. Montando pacotes do AUR: ${pacotes_aur[*]}"
   REPO="$(mktemp -d /var/tmp/lobo-repo.XXXXXX)"
   chmod 755 "$REPO"
-  bash "$AQUI/construir-chrome.sh" "$REPO"
+  bash "$AQUI/construir-aur.sh" "$REPO" "${pacotes_aur[@]}"
   printf '\n[lobo]\nSigLevel = Optional TrustAll\nServer = file://%s\n' "$REPO" >> "$PROFILE/pacman.conf"
-  echo google-chrome >> "$PROFILE/packages.x86_64"
+  printf '%s\n' "${pacotes_aur[@]}" >> "$PROFILE/packages.x86_64"
 fi
 awk '!NF || /^#/ || !seen[$0]++' "$PROFILE/packages.x86_64" > "$PROFILE/packages.x86_64.tmp"
 mv "$PROFILE/packages.x86_64.tmp" "$PROFILE/packages.x86_64"
@@ -119,7 +123,7 @@ chmod 755 "$AI/root/customize_airootfs.sh"
 
 # Cópia do kit dentro da ISO, para aplicar depois da instalação no HD
 mkdir -p "$AI/root/lobo-os-2"
-cp -r "$AQUI/rootfs" "$AQUI/pacotes.txt" "$AQUI/construir-chrome.sh" "$AQUI/instalar.sh" "$AQUI/lobo-os.png" "$AI/root/lobo-os-2/"
+cp -r "$AQUI/rootfs" "$AQUI/pacotes.txt" "$AQUI/construir-aur.sh" "$AQUI/instalar.sh" "$AQUI/lobo-os.png" "$AI/root/lobo-os-2/"
 cp "$AQUI"/lobo-os.png.b64.part* "$AI/root/lobo-os-2/" 2>/dev/null || true
 
 log "4. Configurando usuário live (lobo/lobo), SDDM e rede"
@@ -199,6 +203,7 @@ ln -sf /usr/lib/systemd/system/graphical.target "$AI/etc/systemd/system/default.
 ln -sf /usr/lib/systemd/system/NetworkManager.service "$AI/etc/systemd/system/multi-user.target.wants/NetworkManager.service"
 ln -sf /usr/lib/systemd/system/bluetooth.service "$AI/etc/systemd/system/multi-user.target.wants/bluetooth.service"
 ln -sf /etc/systemd/system/lobo-live-setup.service "$AI/etc/systemd/system/multi-user.target.wants/lobo-live-setup.service"
+ln -sf /usr/lib/systemd/system/power-profiles-daemon.service "$AI/etc/systemd/system/multi-user.target.wants/power-profiles-daemon.service"
 
 # Valida config do Niri se o binário já estiver instalado no host
 if command -v niri >/dev/null 2>&1; then
