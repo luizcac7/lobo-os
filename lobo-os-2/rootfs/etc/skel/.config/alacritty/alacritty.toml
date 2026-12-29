@@ -1,0 +1,15 @@
+[window]
+opacity = 0.85
+padding = { x = 14, y = 14 }
+
+[font]
+normal = { family = "JetBrainsMono Nerd Font" }
+size = 12
+
+[colors.primary]
+background = "#050b18"
+foreground = "#c9f6ff"
+
+[colors.cursor]
+cursor = "#22d3ee"
+text = "#050b18"
