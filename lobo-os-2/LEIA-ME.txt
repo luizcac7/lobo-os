@@ -1,0 +1,34 @@
+LOBO OS 2.0 - NEON (Arch Linux)
+===============================
+
+O que vem
+- Arch Linux com pacotes atualizados no dia em que você gerar a ISO
+- Niri + Noctalia, cores tiradas do seu papel de parede do lobo
+- Janelas arredondadas, borda em degradê ciano/azul com brilho
+- Terminal translúcido e lançador "LOBO >"
+- Firefox em português, com Google como página inicial e busca
+- Wi-Fi (NetworkManager) e Bluetooth (BlueZ + Blueman)
+- Google Chrome já instalado (só gerando no PC; no GitHub a ISO sai sem Chrome)
+- XFCE como sessão reserva
+- Usuário live: lobo / senha: lobo
+
+Gerar a ISO (PC com Arch ou derivada, internet, 15 GB livres)
+  bash gerar-no-meu-pc.sh
+Com Docker, em outra distro:
+  docker run --rm -it --privileged -v "$PWD:/kit" -w /kit archlinux:latest bash gerar-no-meu-pc.sh
+Se o Chrome falhar ao montar, gere sem ele:
+  SEM_CHROME=1 bash gerar-no-meu-pc.sh
+
+Aplicar num Arch já instalado (atualiza o sistema todo)
+  sudo bash instalar.sh
+
+Depois de instalar no HD com o archinstall, rode o instalar.sh no sistema novo
+para levar o visual e os navegadores.
+
+Atalhos (Mod = tecla Windows)
+  Mod+B Firefox      Mod+G Chrome/Firefox       Mod+T Terminal
+  Mod+D Lançador     Mod+Q Fechar       Mod+O Visão geral
+  Mod+F Maximizar    Print Captura      Mod+Shift+E Sair
+
+Teste primeiro numa máquina virtual (com aceleração 3D) antes de gravar pendrive.
+O Chrome é software do Google: use a ISO para você, não a distribua publicamente.
