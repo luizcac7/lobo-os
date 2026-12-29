@@ -1,0 +1,4 @@
+[ -f /etc/bash.bashrc ] && . /etc/bash.bashrc
+[ -f ~/.bashrc ] && . ~/.bashrc
+command -v starship >/dev/null && eval "$(starship init bash)"
+# fastfetch ja e chamado pelo ~/.bashrc
