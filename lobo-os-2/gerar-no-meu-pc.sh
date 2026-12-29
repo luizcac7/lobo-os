@@ -32,11 +32,14 @@ MSG
   fi
 fi
 
+# No Docker, instala o niri para conferir a configuração antes de gerar
+if [ -f /.dockerenv ]; then pacman -S --needed --noconfirm niri; fi
+
 echo "== 2. Gerando a ISO da LOBO OS (Arch Linux) =="
 if [ "$(id -u)" -eq 0 ]; then
   bash finalizar-iso.sh
 else
-  sudo SEM_CHROME="${SEM_CHROME:-0}" bash finalizar-iso.sh
+  sudo SEM_CHROME="${SEM_CHROME:-0}" SEM_VICINAE="${SEM_VICINAE:-0}" bash finalizar-iso.sh
 fi
 
 echo
