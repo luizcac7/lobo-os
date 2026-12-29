@@ -13,9 +13,9 @@ echo "== 1. Verificando ambiente Arch Linux e ferramentas =="
 if ! command -v mkarchiso >/dev/null 2>&1 || ! command -v mksquashfs >/dev/null 2>&1 || ! command -v makepkg >/dev/null 2>&1 || ! command -v git >/dev/null 2>&1 || ! command -v fakeroot >/dev/null 2>&1; then
   if command -v pacman >/dev/null 2>&1; then
     if [ "$(id -u)" -eq 0 ]; then
-      pacman -Sy --needed --noconfirm archiso squashfs-tools base-devel git
+      pacman -Syu --needed --noconfirm archiso squashfs-tools base-devel git
     else
-      sudo pacman -Sy --needed --noconfirm archiso squashfs-tools base-devel git
+      sudo pacman -Syu --needed --noconfirm archiso squashfs-tools base-devel git
     fi
   else
     cat >&2 <<'MSG'

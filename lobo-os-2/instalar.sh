@@ -23,6 +23,11 @@ fi
 cp -r --no-preserve=ownership rootfs/usr rootfs/etc /
 chmod 755 /usr/local/bin/lobo-wallpaper-xfce
 
+# Papel de parede na tela de login (SDDM, tema elarun)
+if [ -d /usr/share/sddm/themes/elarun ]; then
+  install -Dm644 rootfs/usr/share/backgrounds/lobo-os.png /usr/share/sddm/themes/elarun/images/background.png
+fi
+
 # Copia o visual para o seu usuário (guarda cópia .bak do que já existia)
 if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
   casa="$(getent passwd "$SUDO_USER" | cut -d: -f6)"
