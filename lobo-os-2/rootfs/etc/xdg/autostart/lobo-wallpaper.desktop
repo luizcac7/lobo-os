@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Papel de parede Lobo OS
+Exec=/usr/local/bin/lobo-wallpaper-xfce
+OnlyShowIn=XFCE;
