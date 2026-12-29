@@ -6,6 +6,16 @@ wallpaper_scheme = "m3-content"
 [wallpaper]
 enabled = true
 fill_mode = "crop"
+directory = "/usr/share/backgrounds/lobo"
 
 [wallpaper.default]
 path = "/usr/share/backgrounds/lobo-os.png"
+
+[bar.default]
+position = "top"
+start = ["launcher", "workspaces", "sysmon"]
+center = ["clock", "media"]
+end = ["tray", "notifications", "network", "volume", "battery", "power_profile", "control-center", "session"]
+
+[dock]
+enabled = false
