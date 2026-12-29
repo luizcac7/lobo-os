@@ -1,0 +1,12 @@
+LOBO OS 2.0 - GERAR A ISO NO GITHUB (repositorio luizcac7/lobo-os)
+
+1. Abra https://github.com/luizcac7/lobo-os/actions
+2. Clique em "Gerar ISO da Lobo OS" e depois em "Run workflow"
+   (a geracao tambem roda sozinha a cada push na main).
+3. Com o sinal verde, abra a execucao e baixe lobo-os-iso em Artifacts.
+   O artifact expira em 7 dias.
+4. Grave num pendrive com o Rufus (modo DD). O pendrive sera apagado.
+
+Pelo GitHub, a ISO sai SEM o Google Chrome. Depois de instalar no HD,
+rode: sudo bash instalar.sh
+Teste pelo pendrive antes de instalar e faca backup: instalar pode apagar o Windows.
