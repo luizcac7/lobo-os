@@ -166,7 +166,7 @@ SDDM
 rm -rf "$AI/etc/systemd/system/getty@tty1.service.d"
 find "$AI/etc/systemd/system" -maxdepth 3 \
   \( -name 'systemd-networkd*' -o -name 'iwd.service' \) \
-  -delete
+  -exec rm -rf {} +
 
 # Habilita SDDM (alvo gráfico), NetworkManager, Bluetooth e setup inicial do usuário live
 ln -sf /usr/lib/systemd/system/sddm.service "$AI/etc/systemd/system/display-manager.service"
