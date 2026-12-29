@@ -1,0 +1,12 @@
+NAME="LOBO OS"
+PRETTY_NAME="LOBO OS 2.0 Neon"
+ID=lobo
+ID_LIKE=arch
+BUILD_ID=rolling
+ANSI_COLOR="38;2;34;211;238"
+HOME_URL="https://github.com/luizcac7/lobo-os"
+DOCUMENTATION_URL="https://github.com/luizcac7/lobo-os"
+SUPPORT_URL="https://github.com/luizcac7/lobo-os/issues"
+BUG_REPORT_URL="https://github.com/luizcac7/lobo-os/issues"
+PRIVACY_POLICY_URL="https://github.com/luizcac7/lobo-os"
+LOGO=lobo-os

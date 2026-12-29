@@ -10,6 +10,30 @@ size = 12
 background = "#050b18"
 foreground = "#c9f6ff"
 
+[colors.normal]
+black = "#0b1220"
+red = "#fb7185"
+green = "#34d399"
+yellow = "#fbbf24"
+blue = "#38bdf8"
+magenta = "#a78bfa"
+cyan = "#22d3ee"
+white = "#c9f6ff"
+
+[colors.bright]
+black = "#475569"
+red = "#fda4af"
+green = "#6ee7b7"
+yellow = "#fde68a"
+blue = "#7dd3fc"
+magenta = "#c4b5fd"
+cyan = "#67e8f9"
+white = "#f0fdff"
+
 [colors.cursor]
 cursor = "#22d3ee"
 text = "#050b18"
+
+[colors.selection]
+text = "#050b18"
+background = "#22d3ee"

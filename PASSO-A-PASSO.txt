@@ -1,11 +1,28 @@
-LOBO OS 2.0 - GERAR A ISO NO GITHUB (repositorio luizcac7/lobo-os)
+LOBO OS 2.0 Neon - KIT ATUALIZADO (repositorio luizcac7/lobo-os)
 
-1. Abra https://github.com/luizcac7/lobo-os/actions
-2. Clique em "Gerar ISO da Lobo OS" e depois em "Run workflow"
-   (a geracao tambem roda sozinha a cada push na main).
-3. Com o sinal verde, abra a execucao e baixe lobo-os-iso em Artifacts.
-   O artifact expira em 7 dias.
-4. Grave num pendrive com o Rufus (modo DD). O pendrive sera apagado.
+ESTADO ATUAL DO REPOSITORIO
+  - A configuracao do Noctalia ja esta em config.toml (corrigido).
+  - A ISO gerada pelo GitHub ja traz a identidade LOBO OS 2.0 Neon:
+    menu de boot, tela de login SDDM, motd, fastfetch e terminal em neon.
+  - Niri com atalhos de areas de trabalho (Mod+1..9), teclas de midia,
+    brilho, udiskie (pendrives) e mais utilitarios (btop, mpv, 7zip etc.).
+  - Pelo GitHub a ISO continua saindo SEM o Google Chrome (SEM_CHROME=1).
+
+GERAR A ISO NO GITHUB
+  1. Actions > "Gerar ISO da Lobo OS" > Run workflow (ou faca um push na main).
+  2. Com o sinal verde, abra a execucao e baixe lobo-os-iso em Artifacts.
+  3. Grave num pendrive com o Rufus (modo DD). O pendrive sera apagado.
+
+USAR ESTE KIT NUM REPOSITORIO NOVO (ou para conferir o que mudou)
+  - .github/workflows/gerar-iso.yml  -> copie para o mesmo caminho no repositorio
+  - lobo-os-2/                       -> copie para a raiz do repositorio
+  - Lobo_OS_2_Neon.zip               -> o mesmo kit compactado (backup/envio)
+  - MUDANCAS.txt                     -> lista completa do que mudou
+
+APLICAR NUM ARCH LINUX JA INSTALADO
+  sudo bash lobo-os-2/instalar.sh
+  (atualiza os pacotes com pacman -Syu e copia visual, configs e utilitarios;
+  guarda .bak do que ja existia na sua pasta pessoal)
 
 Pelo GitHub, a ISO sai SEM o Google Chrome. Depois de instalar no HD,
 rode: sudo bash instalar.sh

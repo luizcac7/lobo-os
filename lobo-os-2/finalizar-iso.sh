@@ -95,6 +95,10 @@ chmod 440 "$AI/etc/sudoers.d/10-wheel"
 # Visual Lobo OS (Niri, Noctalia, terminal, lançador, Firefox, papel de parede)
 cp -r "$AQUI/rootfs/." "$AI/"
 
+# Papel de parede na tela de login (SDDM, tema elarun)
+mkdir -p "$AI/usr/share/sddm/themes/elarun/images"
+cp "$AQUI/lobo-os.png" "$AI/usr/share/sddm/themes/elarun/images/background.png"
+
 # Cópia do kit dentro da ISO, para aplicar depois da instalação no HD
 mkdir -p "$AI/root/lobo-os-2"
 cp -r "$AQUI/rootfs" "$AQUI/pacotes.txt" "$AQUI/construir-chrome.sh" "$AQUI/instalar.sh" "$AQUI/lobo-os.png" "$AI/root/lobo-os-2/"
@@ -156,6 +160,9 @@ cat > "$AI/etc/sddm.conf.d/10-lobo.conf" <<'SDDM'
 [General]
 DisplayServer=x11
 
+[Theme]
+Current=elarun
+
 [Users]
 RememberLastUser=true
 RememberLastSession=true
@@ -201,6 +208,22 @@ file_permissions+=(
 )
 PROF
 
+log "5b. Personalizando os menus de boot (LOBO OS)"
+for f in "$PROFILE"/syslinux/*.cfg "$PROFILE"/grub/*.cfg; do
+  [ -f "$f" ] || continue
+  sed -i \
+    -e 's/Arch Linux/LOBO OS/g' \
+    -e 's/^TIMEOUT 150$/TIMEOUT 80/' \
+    -e 's/^timeout=15$/timeout=8/' \
+    -e 's/^set timeout=15$/set timeout=8/' \
+    "$f"
+done
+if [ -d "$PROFILE/efiboot" ]; then
+  find "$PROFILE/efiboot" -type f -name '*.conf' -exec sed -i \
+    -e 's/Arch Linux/LOBO OS/g' \
+    -e 's/^timeout 15$/timeout 8/' {} +
+fi
+
 log "6. Executando mkarchiso (pode demorar)"
 mkarchiso -v -w "$WORK" -o "$OUT" "$PROFILE"
 
@@ -211,4 +234,4 @@ rm -f "$SAIDA" "$SAIDA.sha256"
 mv "$GERADA" "$SAIDA"
 (cd "$AQUI" && sha256sum "$(basename "$SAIDA")" > "$(basename "$SAIDA").sha256")
 
-log "ISO Arch Linux gerada (faça teste de boot em VM): $SAIDA"
+log "ISO LOBO OS gerada (faça teste de boot em VM): $SAIDA"

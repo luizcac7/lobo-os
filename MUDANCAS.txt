@@ -1,0 +1,41 @@
+MUDANCAS EM RELACAO AO Lobo_OS_Completo.zip ORIGINAL
+===================================================
+
+1. Noctalia (correcao principal)
+   - rootfs/etc/skel/.config/noctalia/lobo.toml renomeado para config.toml.
+     O Noctalia 5.8 le ~/.config/noctalia/config.toml; lobo.toml era ignorado,
+     entao o tema escuro, o papel de parede do lobo e as cores geradas a partir
+     dele nao eram aplicados na sessao Niri.
+
+2. Correcoes que ja estavam no repositorio luizcac7/lobo-os e foram trazidas para o kit
+   - finalizar-iso.sh: remocao de systemd-networkd/iwd com "find ... -exec rm -rf {} +"
+     (o "-delete" antigo fazia a geracao da ISO falhar).
+   - finalizar-iso.sh / instalar.sh: papel de parede em partes base64
+     (lobo-os.png.b64.part00..part30), decodificado automaticamente na geracao/instalacao.
+   - pacotes.txt: + bluez, bluez-utils, blueman, xdg-desktop-portal-wlr, wl-clipboard, polkit-gnome.
+   - finalizar-iso.sh / instalar.sh: habilitam o bluetooth.service.
+   - niri/config.kdl: agente polkit-gnome no Niri e Mod+G usa Chrome se existir, senao Firefox.
+   - README.md: corrige "base64 em 4 partes" para "31 partes de 100 KB".
+   - Textos: "Lobó" padronizado para "LOBO".
+
+3. Arquivos de automacao atualizados
+   - gerar-iso.yml: dispara em workflow_dispatch e push na main; o kit ja fica
+     descompactado em lobo-os-2/ (nao precisa mais do unzip do Lobo_OS_2_Neon.zip).
+   - PASSO-A-PASSO.txt reescrito para refletir o repositorio atual.
+
+4. Identidade LOBO OS 2.0 Neon e melhorias de uso (esta versao)
+   - /usr/lib/os-release personalizado (LOBO OS 2.0 Neon, ID=lobo, ID_LIKE=arch),
+     /etc/motd com boas-vindas, atalhos e instrucoes (sem texto do Arch/iwd).
+   - Menus de boot (syslinux, GRUB, systemd-boot) com rotulo LOBO OS e timeout 8s.
+   - Tela de login SDDM com o papel de parede do lobo (tema elarun) e selecao
+     explicita do tema.
+   - Terminal: .bashrc com prompt neon e fastfetch com logo LOBO OS.
+   - GTK3/GTK4 no tema escuro Adwaita-dark para combinar com o Niri/Noctalia.
+   - Niri: areas de trabalho Mod+1..9, mover coluna Mod+Ctrl+1..9, atalhos
+     Mod+Shift+/ (ajuda), teclas de volume/mudo/microfone/midia/brilho,
+     montagem automatica de pendrives (udiskie) e capturas com nome LOBO.
+   - Pacotes novos: gnome-keyring (cofre do portal do Niri), udiskie,
+     playerctl, pavucontrol, unzip, zip, 7zip, xarchiver, thunar-archive-plugin,
+     btop, htop, mpv, imv, mousepad, xfce4-taskmanager.
+   - gerar-no-meu-pc.sh: corrigido "pacman -Sy" para "pacman -Syu".
+   - Documentacao (README.md, LEIA-ME.txt) atualizada.

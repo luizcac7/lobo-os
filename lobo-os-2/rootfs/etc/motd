@@ -1,0 +1,16 @@
+   __    ___  ____  ____    ___  ____
+  / /   / _ \/ __ )/ __ \  / _ \/ __/
+ / /__ / // / __  / /_/ / / // /\ \
+/____//____/____/ \____/  \___/___/
+
+        LOBO OS 2.0 · Neon (Arch Linux)
+
+Usuário live: lobo  |  Senha: lobo
+Atalhos (Mod = tecla Windows):
+  Mod+B Firefox    Mod+G Chrome/Firefox   Mod+T Terminal
+  Mod+D Lançador   Mod+1..9 Áreas         Mod+O Visão geral
+  Print Captura    Mod+Shift+/ Atalhos    Mod+Shift+E Sair
+
+Wi-Fi: NetworkManager (nmtui ou ícone na barra do Noctalia)
+Bluetooth: Blueman (blueman-manager ou ícone na barra)
+Instalar no HD: archinstall
