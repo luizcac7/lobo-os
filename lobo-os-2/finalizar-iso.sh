@@ -95,9 +95,27 @@ chmod 440 "$AI/etc/sudoers.d/10-wheel"
 # Visual Lobo OS (Niri, Noctalia, terminal, lançador, Firefox, papel de parede)
 cp -r "$AQUI/rootfs/." "$AI/"
 
-# Papel de parede na tela de login (SDDM, tema elarun)
-mkdir -p "$AI/usr/share/sddm/themes/elarun/images"
-cp "$AQUI/lobo-os.png" "$AI/usr/share/sddm/themes/elarun/images/background.png"
+# Ajustes feitos depois que o mkarchiso instala os pacotes, para não conflitar
+# com arquivos pertencentes aos pacotes filesystem, bash e sddm no airootfs:
+#   - /usr/lib/os-release (identidade LOBO OS, preservando IMAGE_ID/IMAGE_VERSION)
+#   - /etc/skel/.bashrc (prompt neon e fastfetch)
+#   - papel de parede do lobo na tela de login (tema elarun do SDDM)
+rm -f "$AI/usr/lib/os-release" "$AI/etc/skel/.bashrc"
+mkdir -p "$AI/usr/share/lobo-os" "$AI/root"
+cp "$AQUI/rootfs/usr/lib/os-release" "$AI/usr/share/lobo-os/os-release"
+cp "$AQUI/rootfs/etc/skel/.bashrc" "$AI/usr/share/lobo-os/bashrc"
+cat > "$AI/root/customize_airootfs.sh" <<'LOBO_CUSTOM'
+#!/usr/bin/env bash
+set -euo pipefail
+IMG="$(grep -E '^(IMAGE_ID|IMAGE_VERSION)=' /usr/lib/os-release || true)"
+install -Dm644 /usr/share/lobo-os/os-release /usr/lib/os-release
+if [ -n "$IMG" ]; then
+  printf '%s\n' "$IMG" >> /usr/lib/os-release
+fi
+install -Dm644 /usr/share/lobo-os/bashrc /etc/skel/.bashrc
+install -Dm644 /usr/share/backgrounds/lobo-os.png /usr/share/sddm/themes/elarun/images/background.png
+LOBO_CUSTOM
+chmod 755 "$AI/root/customize_airootfs.sh"
 
 # Cópia do kit dentro da ISO, para aplicar depois da instalação no HD
 mkdir -p "$AI/root/lobo-os-2"
