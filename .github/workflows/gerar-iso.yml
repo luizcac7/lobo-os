@@ -1,0 +1,38 @@
+name: Gerar ISO da Lobo OS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Liberar espaço
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost "$AGENT_TOOLSDIRECTORY" || true
+          df -h /
+
+      - name: Gerar a ISO no Arch Linux
+        run: |
+          docker run --rm --privileged -e SEM_CHROME=1 \
+            -v "$PWD/lobo-os-2:/kit" -w /kit archlinux:latest \
+            bash -c "pacman -Syu --noconfirm && bash gerar-no-meu-pc.sh"
+          ls -lh lobo-os-2/*.iso lobo-os-2/*.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lobo-os-iso
+          path: |
+            lobo-os-2/*.iso
+            lobo-os-2/*.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
