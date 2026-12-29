@@ -6,11 +6,14 @@ cd "$(dirname "$0")"
 
 pacman -Syu --needed --noconfirm $(cat pacotes.txt) base-devel
 
-if [ "${SEM_CHROME:-0}" != 1 ]; then
+pacotes_aur=()
+[ "${SEM_VICINAE:-0}" = 1 ] || pacotes_aur+=(vicinae-bin)
+[ "${SEM_CHROME:-0}" = 1 ] || pacotes_aur+=(google-chrome)
+if [ "${#pacotes_aur[@]}" -gt 0 ]; then
   repo="$(mktemp -d /var/tmp/lobo-repo.XXXXXX)"
   chmod 755 "$repo"
-  bash construir-chrome.sh "$repo"
-  pacman -U --needed --noconfirm "$repo"/google-chrome-*.pkg.tar.*
+  bash construir-aur.sh "$repo" "${pacotes_aur[@]}"
+  pacman -U --needed --noconfirm "$repo"/*.pkg.tar.*
   rm -rf "$repo"
 fi
 
@@ -19,6 +22,8 @@ if [ ! -f rootfs/usr/share/backgrounds/lobo-os.png ]; then
   mkdir -p rootfs/usr/share/backgrounds
   cat lobo-os.png.b64.part* | base64 -d > rootfs/usr/share/backgrounds/lobo-os.png
 fi
+mkdir -p rootfs/usr/share/backgrounds/lobo
+[ -f rootfs/usr/share/backgrounds/lobo/lobo-os.png ] || cp rootfs/usr/share/backgrounds/lobo-os.png rootfs/usr/share/backgrounds/lobo/lobo-os.png
 
 cp -r --no-preserve=ownership rootfs/usr rootfs/etc /
 chmod 755 /usr/local/bin/lobo-wallpaper-xfce
@@ -39,5 +44,6 @@ if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
 fi
 systemctl enable NetworkManager
 systemctl enable bluetooth
+systemctl enable power-profiles-daemon
 systemctl enable sddm || echo "Aviso: outra tela de login já está ativa; mantive a atual."
 echo "Pronto. Reinicie e escolha 'Niri' na tela de login."
