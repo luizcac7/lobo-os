@@ -54,3 +54,8 @@ mpv
 imv
 mousepad
 xfce4-taskmanager
+kitty
+starship
+nautilus
+sushi
+power-profiles-daemon
