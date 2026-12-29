@@ -1,0 +1,10 @@
+#!/bin/sh
+marca="$HOME/.config/lobo-wallpaper-aplicado"
+[ -f "$marca" ] && exit 0
+command -v xfconf-query >/dev/null 2>&1 || exit 0
+sleep 5
+props=$(xfconf-query -c xfce4-desktop -l | grep '/last-image$') || exit 0
+for p in $props; do
+    xfconf-query -c xfce4-desktop -p "$p" -s /usr/share/backgrounds/lobo-os.png
+done
+mkdir -p "$HOME/.config" && touch "$marca"
