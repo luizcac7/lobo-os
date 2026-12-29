@@ -3,26 +3,23 @@ LOBO OS 2.0 - NEON (Arch Linux)
 
 O que vem
 - Arch Linux com pacotes atualizados no dia em que você gerar a ISO
-- Menu de boot, login (SDDM) e terminal com a identidade LOBO OS / Neon
 - Niri + Noctalia, cores tiradas do seu papel de parede do lobo
 - Janelas arredondadas, borda em degradê ciano/azul com brilho
-- Terminal translúcido com paleta neon e lançador "LOBO >"
+- Terminal Kitty translúcido com desfoque, Fastfetch com o lobo e Starship
+- Lançador Vicinae (Mod+Espaço); o "LOBO >" continua no Mod+D
+- Barra no topo, sem dock; arquivos com pré-visualização pela tecla Espaço
 - Firefox em português, com Google como página inicial e busca
-- Wi-Fi (NetworkManager) e Bluetooth (BlueZ + Blueman)
-- Montagem automática de pendrives/HDs externos (udiskie) e teclas de mídia
-- Utilitários: btop, htop, mpv, imv, pavucontrol, mousepad, xfce4-taskmanager,
-  xarchiver (com thunar-archive-plugin), unzip, zip, 7zip, fastfetch
-- gnome-keyring (cofre de senhas) integrado ao portal do Niri
+- Google Chrome já instalado
 - XFCE como sessão reserva
-- Google Chrome já instalado (só gerando no PC; no GitHub a ISO sai sem Chrome)
 - Usuário live: lobo / senha: lobo
 
 Gerar a ISO (PC com Arch ou derivada, internet, 15 GB livres)
   bash gerar-no-meu-pc.sh
 Com Docker, em outra distro:
   docker run --rm -it --privileged -v "$PWD:/kit" -w /kit archlinux:latest bash gerar-no-meu-pc.sh
-Se o Chrome falhar ao montar, gere sem ele:
+Se o Chrome ou o Vicinae falharem ao montar, gere sem eles:
   SEM_CHROME=1 bash gerar-no-meu-pc.sh
+  SEM_VICINAE=1 bash gerar-no-meu-pc.sh
 
 Aplicar num Arch já instalado (atualiza o sistema todo)
   sudo bash instalar.sh
@@ -31,12 +28,16 @@ Depois de instalar no HD com o archinstall, rode o instalar.sh no sistema novo
 para levar o visual e os navegadores.
 
 Atalhos (Mod = tecla Windows)
-  Mod+B Firefox      Mod+G Chrome/Firefox       Mod+T Terminal
-  Mod+D Lançador     Mod+Q Fechar               Mod+O Visão geral
-  Mod+F Maximizar    Print Captura              Mod+Shift+E Sair
-  Mod+1..9 Áreas     Mod+Ctrl+1..9 Mover coluna
-  Ctrl+Print Tela    Alt+Print Janela           Mod+Shift+/ Atalhos
-  Teclas de volume/brilho/mídia do teclado funcionam direto
+  Mod+B Firefox      Mod+G Chrome       Mod+T Terminal
+  Mod+D Lançador     Mod+Q Fechar       Mod+O Visão geral
+  Mod+F Maximizar    Print Captura      Mod+Shift+E Sair
+
+Para fazer dentro do Noctalia, como no vídeo da TechBruna
+- Foto de perfil e outras paletas de cores: centro de controle / configurações
+- Widgets na área de trabalho (player de música e visualizador)
+- Plugins > procurar "video wallpaper" para papel de parede em vídeo
+- Dois monitores: papel de parede e barra separados para cada um
+- Mais papéis de parede: copie para /usr/share/backgrounds/lobo (com sudo)
 
 Teste primeiro numa máquina virtual (com aceleração 3D) antes de gravar pendrive.
 O Chrome é software do Google: use a ISO para você, não a distribua publicamente.
