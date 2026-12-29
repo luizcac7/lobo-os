@@ -1,0 +1,214 @@
+#!/usr/bin/env bash
+# LOBO OS (Arch Linux): gera a ISO bootável (BIOS + UEFI) com archiso (releng).
+# Uso: sudo bash finalizar-iso.sh
+set -euo pipefail
+
+die() { echo "ERRO: $*" >&2; exit 1; }
+log() { printf '\n== %s ==\n' "$*"; }
+
+AQUI="$(cd "$(dirname "$0")" && pwd)"
+[ "$(id -u)" -eq 0 ] || die "rode com sudo"
+[ "$(uname -m)" = x86_64 ] || die "precisa de um computador x86_64"
+command -v mkarchiso >/dev/null 2>&1 || die "falta mkarchiso: sudo pacman -S archiso"
+command -v mksquashfs >/dev/null 2>&1 || die "falta mksquashfs: sudo pacman -S squashfs-tools"
+
+RELENG="/usr/share/archiso/configs/releng"
+[ -d "$RELENG" ] || die "perfil oficial não encontrado em $RELENG"
+
+# Papel de parede: no GitHub ele vai em base64 em partes; junta e decodifica se faltar o PNG
+if [ ! -f "$AQUI/lobo-os.png" ]; then
+  cat "$AQUI"/lobo-os.png.b64.part* | base64 -d > "$AQUI/lobo-os.png"
+fi
+mkdir -p "$AQUI/rootfs/usr/share/backgrounds"
+[ -f "$AQUI/rootfs/usr/share/backgrounds/lobo-os.png" ] || cp "$AQUI/lobo-os.png" "$AQUI/rootfs/usr/share/backgrounds/lobo-os.png"
+
+for f in pacotes.txt construir-chrome.sh instalar.sh lobo-os.png rootfs/etc/skel/.config/niri/config.kdl; do
+  [ -f "$AQUI/$f" ] || die "falta o arquivo $f nesta pasta"
+done
+
+SAIDA="$AQUI/lobo-os-arch-x86_64.iso"
+W="$(mktemp -d "$AQUI/trabalho.XXXXXX")"
+PROFILE="$W/profile"
+WORK="$W/work"
+OUT="$W/out"
+
+limpar() {
+  set +e
+  if findmnt -rn -o TARGET | grep -qF "$W/"; then
+    echo "AVISO: ainda há montagens em $W; verifique antes de apagar a pasta"
+  else
+    rm -rf "$W" ${REPO:+"$REPO"}
+  fi
+}
+trap limpar EXIT
+
+LIVRE_GB="$(df --output=avail -BG "$W" | tail -1 | tr -dc '0-9')"
+[ "${LIVRE_GB:-0}" -ge 15 ] || die "libere pelo menos 15 GB em disco Linux (encontrado: ${LIVRE_GB:-0} GB)"
+
+log "1. Copiando perfil oficial Archiso (releng)"
+cp -a "$RELENG" "$PROFILE"
+mkdir -p "$WORK" "$OUT"
+
+log "2. Ajustando pacotes"
+{ echo; cat "$AQUI/pacotes.txt"; } >> "$PROFILE/packages.x86_64"
+REPO=""
+if [ "${SEM_CHROME:-0}" != 1 ]; then
+  log "2b. Montando o Google Chrome"
+  REPO="$(mktemp -d /var/tmp/lobo-repo.XXXXXX)"
+  chmod 755 "$REPO"
+  bash "$AQUI/construir-chrome.sh" "$REPO"
+  printf '\n[lobo]\nSigLevel = Optional TrustAll\nServer = file://%s\n' "$REPO" >> "$PROFILE/pacman.conf"
+  echo google-chrome >> "$PROFILE/packages.x86_64"
+fi
+awk '!NF || /^#/ || !seen[$0]++' "$PROFILE/packages.x86_64" > "$PROFILE/packages.x86_64.tmp"
+mv "$PROFILE/packages.x86_64.tmp" "$PROFILE/packages.x86_64"
+
+log "3. Configurando idioma pt_BR, teclado brasileiro e papel de parede"
+AI="$PROFILE/airootfs"
+
+echo "lobo-os" > "$AI/etc/hostname"
+echo "KEYMAP=br-abnt2" > "$AI/etc/vconsole.conf"
+echo "LANG=pt_BR.UTF-8" > "$AI/etc/locale.conf"
+ln -sf /usr/share/zoneinfo/America/Sao_Paulo "$AI/etc/localtime"
+
+mkdir -p "$AI/etc"
+touch "$AI/etc/locale.gen"
+grep -q '^pt_BR.UTF-8 UTF-8' "$AI/etc/locale.gen" || echo 'pt_BR.UTF-8 UTF-8' >> "$AI/etc/locale.gen"
+grep -q '^en_US.UTF-8 UTF-8' "$AI/etc/locale.gen" || echo 'en_US.UTF-8 UTF-8' >> "$AI/etc/locale.gen"
+
+# Teclado brasileiro no X11 / XFCE / SDDM
+mkdir -p "$AI/etc/X11/xorg.conf.d"
+cat > "$AI/etc/X11/xorg.conf.d/00-keyboard.conf" <<'XKB'
+Section "InputClass"
+    Identifier "system-keyboard"
+    MatchIsKeyboard "on"
+    Option "XkbLayout" "br"
+    Option "XkbModel" "abnt2"
+EndSection
+XKB
+
+# Permissão sudo para grupo wheel
+mkdir -p "$AI/etc/sudoers.d"
+echo '%wheel ALL=(ALL:ALL) ALL' > "$AI/etc/sudoers.d/10-wheel"
+chmod 440 "$AI/etc/sudoers.d/10-wheel"
+
+# Visual Lobo OS (Niri, Noctalia, terminal, lançador, Firefox, papel de parede)
+cp -r "$AQUI/rootfs/." "$AI/"
+
+# Cópia do kit dentro da ISO, para aplicar depois da instalação no HD
+mkdir -p "$AI/root/lobo-os-2"
+cp -r "$AQUI/rootfs" "$AQUI/pacotes.txt" "$AQUI/construir-chrome.sh" "$AQUI/instalar.sh" "$AQUI/lobo-os.png" "$AI/root/lobo-os-2/"
+cp "$AQUI"/lobo-os.png.b64.part* "$AI/root/lobo-os-2/" 2>/dev/null || true
+
+log "4. Configurando usuário live (lobo/lobo), SDDM e rede"
+cat > "$AI/usr/local/bin/lobo-live-setup" <<'LIVE'
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ -f /etc/.lobo-initialized ]; then
+  exit 0
+fi
+
+# Gera locale pt_BR.UTF-8 se ainda não estiver pronto
+if command -v locale-gen >/dev/null 2>&1; then
+  locale-gen || true
+fi
+
+# Cria usuário live lobo (senha: lobo) copiando /etc/skel
+if ! id lobo >/dev/null 2>&1; then
+  GRUPOS=""
+  for g in wheel video audio input storage power network; do
+    if getent group "$g" >/dev/null 2>&1; then
+      GRUPOS="${GRUPOS:+$GRUPOS,}$g"
+    fi
+  done
+  if [ -n "$GRUPOS" ]; then
+    useradd -m -s /bin/bash -G "$GRUPOS" -c "LOBO OS Live" lobo
+  else
+    useradd -m -s /bin/bash -c "LOBO OS Live" lobo
+  fi
+  echo "lobo:lobo" | chpasswd
+fi
+
+touch /etc/.lobo-initialized
+LIVE
+chmod 755 "$AI/usr/local/bin/lobo-live-setup"
+
+mkdir -p "$AI/etc/systemd/system/multi-user.target.wants"
+cat > "$AI/etc/systemd/system/lobo-live-setup.service" <<'SVC'
+[Unit]
+Description=Configuração inicial da sessão live LOBO OS
+Before=display-manager.service sddm.service systemd-user-sessions.service
+ConditionPathExists=!/etc/.lobo-initialized
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/lobo-live-setup
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+SVC
+
+# SDDM lembra última sessão e permite escolher Niri ou Xfce Session
+mkdir -p "$AI/etc/sddm.conf.d"
+cat > "$AI/etc/sddm.conf.d/10-lobo.conf" <<'SDDM'
+[General]
+DisplayServer=x11
+
+[Users]
+RememberLastUser=true
+RememberLastSession=true
+SDDM
+
+# Remove autologin de root no tty1 (releng) e serviços de rede que conflitam com NetworkManager
+# (mantém systemd-resolved para o DNS continuar funcionando com o NetworkManager)
+rm -rf "$AI/etc/systemd/system/getty@tty1.service.d"
+find "$AI/etc/systemd/system" -maxdepth 3 \
+  \( -name 'systemd-networkd*' -o -name 'iwd.service' \) \
+  -delete
+
+# Habilita SDDM (alvo gráfico), NetworkManager, Bluetooth e setup inicial do usuário live
+ln -sf /usr/lib/systemd/system/sddm.service "$AI/etc/systemd/system/display-manager.service"
+ln -sf /usr/lib/systemd/system/graphical.target "$AI/etc/systemd/system/default.target"
+ln -sf /usr/lib/systemd/system/NetworkManager.service "$AI/etc/systemd/system/multi-user.target.wants/NetworkManager.service"
+ln -sf /usr/lib/systemd/system/bluetooth.service "$AI/etc/systemd/system/multi-user.target.wants/bluetooth.service"
+ln -sf /etc/systemd/system/lobo-live-setup.service "$AI/etc/systemd/system/multi-user.target.wants/lobo-live-setup.service"
+
+# Valida config do Niri se o binário já estiver instalado no host
+if command -v niri >/dev/null 2>&1; then
+  log "Validando configuração Niri"
+  niri validate -c "$AI/etc/skel/.config/niri/config.kdl"
+fi
+
+log "5. Ajustando metadados da ISO em profiledef.sh"
+VERSAO="2.0-$(date +%Y.%m.%d)"
+cat >> "$PROFILE/profiledef.sh" <<PROF
+
+# LOBO OS overrides
+iso_name="lobo-os-arch"
+iso_label="LOBO_OS_ARCH"
+iso_publisher="LOBO OS"
+iso_application="LOBO OS Live (Arch Linux)"
+iso_version="${VERSAO}"
+airootfs_image_type="squashfs"
+airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '15')
+file_permissions+=(
+  ["/etc/sudoers.d"]="0:0:750"
+  ["/etc/sudoers.d/10-wheel"]="0:0:440"
+  ["/usr/local/bin/lobo-wallpaper-xfce"]="0:0:755"
+  ["/usr/local/bin/lobo-live-setup"]="0:0:755"
+)
+PROF
+
+log "6. Executando mkarchiso (pode demorar)"
+mkarchiso -v -w "$WORK" -o "$OUT" "$PROFILE"
+
+GERADA="$(find "$OUT" -maxdepth 1 -name '*.iso' | head -n 1)"
+[ -n "$GERADA" ] && [ -f "$GERADA" ] || die "mkarchiso não gerou o arquivo ISO"
+
+rm -f "$SAIDA" "$SAIDA.sha256"
+mv "$GERADA" "$SAIDA"
+(cd "$AQUI" && sha256sum "$(basename "$SAIDA")" > "$(basename "$SAIDA").sha256")
+
+log "ISO Arch Linux gerada (faça teste de boot em VM): $SAIDA"
