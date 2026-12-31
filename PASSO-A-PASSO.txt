@@ -1,11 +1,16 @@
 LOBO OS 2.0 Neon - KIT ATUALIZADO (repositorio luizcac7/lobo-os)
 
 ESTADO ATUAL DO REPOSITORIO
-  - A configuracao do Noctalia ja esta em config.toml (corrigido).
-  - A ISO gerada pelo GitHub ja traz a identidade LOBO OS 2.0 Neon:
-    menu de boot, tela de login SDDM, motd, fastfetch e terminal em neon.
-  - Niri com atalhos de areas de trabalho (Mod+1..9), teclas de midia,
-    brilho, udiskie (pendrives) e mais utilitarios (btop, mpv, 7zip etc.).
+  - A ISO instala a LOBO OS completa no HD, offline: a opcao padrao do menu
+    de boot e "Instalar LOBO OS 2.0 no HD (apaga o disco)". Nao precisa de
+    internet, archinstall nem rodar instalar.sh depois.
+  - A opcao Live/Instalador continua no menu; na sessao live (lobo/lobo) o
+    instalador tambem roda pelo atalho "Instalar LOBO OS no HD" ou por
+    "sudo lobo-instalar". Cancelando, a sessao live abre normalmente.
+  - O instalador escolhe o disco (ignora o pendrive da ISO), pede confirmacao
+    APAGAR, usuario e senha; copia o sistema inteiro (Niri + Noctalia, Kitty,
+    Starship, Vicinae, Firefox, XFCE, Wi-Fi, Bluetooth e programas), configura
+    initramfs, systemd-boot (UEFI) ou GRUB (BIOS), usuario, servicos e SDDM.
   - Pelo GitHub a ISO continua saindo SEM o Google Chrome (SEM_CHROME=1).
 
 GERAR A ISO NO GITHUB
@@ -13,17 +18,26 @@ GERAR A ISO NO GITHUB
   2. Com o sinal verde, abra a execucao e baixe lobo-os-iso em Artifacts.
   3. Grave num pendrive com o Rufus (modo DD). O pendrive sera apagado.
 
+INSTALAR NO PC PELA ISO
+  1. De boot pelo pendrive da ISO (UEFI ou BIOS/Legacy).
+  2. No menu de boot, escolha "Instalar LOBO OS 2.0 no HD (apaga o disco)"
+     (ja e a opcao padrao) ou "Live/Instalador" para testar antes.
+  3. Escolha o disco destino (minimo 16 GB), digite APAGAR, informe usuario
+     e senha. O disco escolhido sera apagado por completo (inclusive Windows).
+  4. Ao final, remova o pendrive e pressione Enter para reiniciar.
+  5. O PC inicia a LOBO OS instalada; faca login com o usuario criado.
+
 USAR ESTE KIT NUM REPOSITORIO NOVO (ou para conferir o que mudou)
   - .github/workflows/gerar-iso.yml  -> copie para o mesmo caminho no repositorio
   - lobo-os-2/                       -> copie para a raiz do repositorio
   - Lobo_OS_2_Neon.zip               -> o mesmo kit compactado (backup/envio)
   - MUDANCAS.txt                     -> lista completa do que mudou
 
-APLICAR NUM ARCH LINUX JA INSTALADO
+APLICAR NUM ARCH LINUX JA INSTALADO (opcional)
   sudo bash lobo-os-2/instalar.sh
   (atualiza os pacotes com pacman -Syu e copia visual, configs e utilitarios;
-  guarda .bak do que ja existia na sua pasta pessoal)
+  guarda .bak do que ja existia na sua pasta pessoal). Quem instala pela ISO
+  nao precisa rodar isso.
 
-Pelo GitHub, a ISO sai SEM o Google Chrome. Depois de instalar no HD,
-rode: sudo bash instalar.sh
-Teste pelo pendrive antes de instalar e faca backup: instalar pode apagar o Windows.
+Teste pelo pendrive antes de instalar e faca backup: o instalador apaga o
+disco escolhido por completo, inclusive o Windows.

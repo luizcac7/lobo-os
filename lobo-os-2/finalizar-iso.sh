@@ -23,7 +23,7 @@ mkdir -p "$AQUI/rootfs/usr/share/backgrounds/lobo"
 [ -f "$AQUI/rootfs/usr/share/backgrounds/lobo-os.png" ] || cp "$AQUI/lobo-os.png" "$AQUI/rootfs/usr/share/backgrounds/lobo-os.png"
 [ -f "$AQUI/rootfs/usr/share/backgrounds/lobo/lobo-os.png" ] || cp "$AQUI/lobo-os.png" "$AQUI/rootfs/usr/share/backgrounds/lobo/lobo-os.png"
 
-for f in pacotes.txt construir-aur.sh instalar.sh lobo-os.png rootfs/etc/skel/.config/niri/config.kdl; do
+for f in pacotes.txt construir-aur.sh instalar.sh lobo-instalar.sh lobo-os.png rootfs/etc/skel/.config/niri/config.kdl; do
   [ -f "$AQUI/$f" ] || die "falta o arquivo $f nesta pasta"
 done
 
@@ -99,6 +99,23 @@ chmod 440 "$AI/etc/sudoers.d/10-wheel"
 # Visual Lobo OS (Niri, Noctalia, terminal, lançador, Firefox, papel de parede)
 cp -r "$AQUI/rootfs/." "$AI/"
 
+# Instalador no HD (roda pelo menu de boot ou pelo atalho no lançador)
+install -Dm755 "$AQUI/lobo-instalar.sh" "$AI/usr/local/bin/lobo-instalar"
+mkdir -p "$AI/usr/share/applications"
+cat > "$AI/usr/share/applications/lobo-instalar.desktop" <<'LOBO_DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Instalar LOBO OS no HD
+Name[pt_BR]=Instalar LOBO OS no HD
+Comment=Instala a LOBO OS 2.0 no disco (apaga o disco escolhido)
+Exec=kitty --hold -e sudo /usr/local/bin/lobo-instalar
+Icon=drive-harddisk
+Terminal=false
+Categories=System;
+Keywords=instalar;install;disco;hd;
+LOBO_DESKTOP
+chmod 644 "$AI/usr/share/applications/lobo-instalar.desktop"
+
 # Ajustes feitos depois que o mkarchiso instala os pacotes, para não conflitar
 # com arquivos pertencentes aos pacotes filesystem, bash e sddm no airootfs:
 #   - /usr/lib/os-release (identidade LOBO OS, preservando IMAGE_ID/IMAGE_VERSION)
@@ -123,7 +140,8 @@ chmod 755 "$AI/root/customize_airootfs.sh"
 
 # Cópia do kit dentro da ISO, para aplicar depois da instalação no HD
 mkdir -p "$AI/root/lobo-os-2"
-cp -r "$AQUI/rootfs" "$AQUI/pacotes.txt" "$AQUI/construir-aur.sh" "$AQUI/instalar.sh" "$AQUI/lobo-os.png" "$AI/root/lobo-os-2/"
+cp -r "$AQUI/rootfs" "$AQUI/pacotes.txt" "$AQUI/construir-aur.sh" "$AQUI/instalar.sh" "$AQUI/lobo-instalar.sh" "$AQUI/lobo-os.png" "$AI/root/lobo-os-2/"
+chmod 755 "$AI/root/lobo-os-2/lobo-instalar.sh"
 cp "$AQUI"/lobo-os.png.b64.part* "$AI/root/lobo-os-2/" 2>/dev/null || true
 
 log "4. Configurando usuário live (lobo/lobo), SDDM e rede"
@@ -176,6 +194,36 @@ RemainAfterExit=yes
 WantedBy=multi-user.target
 SVC
 
+# Modo instalar no HD: ativado pela entrada "Instalar LOBO OS 2.0 no HD" do menu de boot
+# (kernel com lobo.install=1). Roda o instalador no tty1 antes da sessão gráfica.
+cat > "$AI/etc/systemd/system/lobo-install-mode.service" <<'INSTALL_SVC'
+[Unit]
+Description=Instalador da LOBO OS 2.0 no HD (modo de boot lobo.install=1)
+ConditionKernelCommandLine=lobo.install=1
+ConditionPathExists=/usr/local/bin/lobo-instalar
+After=systemd-vconsole-setup.service lobo-live-setup.service getty@tty1.service
+Before=display-manager.service
+Conflicts=getty@tty1.service
+
+[Service]
+Type=oneshot
+Environment=TERM=linux
+Environment=LOBO_INSTALL_MODE=1
+StandardInput=tty
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=no
+ExecStart=/usr/local/bin/lobo-instalar
+TimeoutSec=0
+
+[Install]
+WantedBy=multi-user.target
+INSTALL_SVC
+chmod 644 "$AI/etc/systemd/system/lobo-install-mode.service"
+
 # SDDM lembra última sessão e permite escolher Niri ou Xfce Session
 mkdir -p "$AI/etc/sddm.conf.d"
 cat > "$AI/etc/sddm.conf.d/10-lobo.conf" <<'SDDM'
@@ -203,6 +251,7 @@ ln -sf /usr/lib/systemd/system/graphical.target "$AI/etc/systemd/system/default.
 ln -sf /usr/lib/systemd/system/NetworkManager.service "$AI/etc/systemd/system/multi-user.target.wants/NetworkManager.service"
 ln -sf /usr/lib/systemd/system/bluetooth.service "$AI/etc/systemd/system/multi-user.target.wants/bluetooth.service"
 ln -sf /etc/systemd/system/lobo-live-setup.service "$AI/etc/systemd/system/multi-user.target.wants/lobo-live-setup.service"
+ln -sf /etc/systemd/system/lobo-install-mode.service "$AI/etc/systemd/system/multi-user.target.wants/lobo-install-mode.service"
 ln -sf /usr/lib/systemd/system/power-profiles-daemon.service "$AI/etc/systemd/system/multi-user.target.wants/power-profiles-daemon.service"
 
 # Valida config do Niri se o binário já estiver instalado no host
@@ -219,7 +268,7 @@ cat >> "$PROFILE/profiledef.sh" <<PROF
 iso_name="lobo-os-arch"
 iso_label="LOBO_OS_ARCH"
 iso_publisher="LOBO OS"
-iso_application="LOBO OS Live (Arch Linux)"
+iso_application="LOBO OS 2.0 Neon - Instalador/Live (Arch Linux)"
 iso_version="${VERSAO}"
 airootfs_image_type="squashfs"
 airootfs_image_tool_options=('-comp' 'zstd' '-Xcompression-level' '15')
@@ -228,6 +277,8 @@ file_permissions+=(
   ["/etc/sudoers.d/10-wheel"]="0:0:440"
   ["/usr/local/bin/lobo-wallpaper-xfce"]="0:0:755"
   ["/usr/local/bin/lobo-live-setup"]="0:0:755"
+  ["/usr/local/bin/lobo-instalar"]="0:0:755"
+  ["/usr/share/applications/lobo-instalar.desktop"]="0:0:644"
 )
 PROF
 
@@ -245,6 +296,74 @@ if [ -d "$PROFILE/efiboot" ]; then
   find "$PROFILE/efiboot" -type f -name '*.conf' -exec sed -i \
     -e 's/Arch Linux/LOBO OS/g' \
     -e 's/^timeout 15$/timeout 8/' {} +
+fi
+
+# Textos em português e entrada para instalar no HD (padrão do menu: instalar; ao cancelar abre o live)
+sed -i \
+  -e 's/Boot the LOBO OS install medium on BIOS\./Inicia a LOBO OS 2.0 no modo Live\/Instalador (BIOS)./' \
+  -e 's/Boot the LOBO OS install medium on BIOS with speakup screen reader\./Inicia a LOBO OS 2.0 Live\/Instalador (BIOS) com leitor de tela (acessibilidade)./' \
+  -e 's/It allows you to install LOBO OS or perform system maintenance\./Use o instalador no menu ou o atalho "Instalar LOBO OS no HD" no desktop./g' \
+  -e 's/It allows you to install LOBO OS or perform system maintenance with speech feedback\./Use o instalador no menu ou o atalho "Instalar LOBO OS no HD" no desktop./g' \
+  -e 's/ with \^speech/ com leitor de tela/g' \
+  "$PROFILE"/syslinux/*.cfg 2>/dev/null || true
+for f in "$PROFILE"/syslinux/*.cfg "$PROFILE"/grub/*.cfg; do
+  [ -f "$f" ] || continue
+  sed -i \
+    -e 's/LOBO OS install medium/LOBO OS 2.0 Live\/Instalador/g' \
+    -e 's/ with speakup screen reader/ (acessibilidade)/g' \
+    "$f"
+done
+if [ -d "$PROFILE/efiboot" ]; then
+  find "$PROFILE/efiboot" -type f -name '*.conf' -exec sed -i \
+    -e 's/LOBO OS install medium/LOBO OS 2.0 Live\/Instalador/g' \
+    -e 's/ with speakup screen reader/ (acessibilidade)/g' \
+    -e 's/ with speech/ (acessibilidade)/g' {} +
+fi
+
+# Entrada de boot que roda o instalador direto no tty1 (modo UEFI/systemd-boot)
+if [ -d "$PROFILE/efiboot/loader/entries" ]; then
+  cat > "$PROFILE/efiboot/loader/entries/00-lobo-instalar.conf" <<'EFIINSTALL'
+title    Instalar LOBO OS 2.0 no HD (APAGA o disco todo)
+sort-key 00
+linux    /%INSTALL_DIR%/boot/%ARCH%/vmlinuz-linux
+initrd   /%INSTALL_DIR%/boot/%ARCH%/initramfs-linux.img
+options  archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID% lobo.install=1 %KERNEL_PARAMS%
+EFIINSTALL
+  LOADER_CONF="$PROFILE/efiboot/loader/loader.conf"
+  if [ -f "$LOADER_CONF" ]; then
+    sed -i 's/^timeout [0-9][0-9]*$/timeout 8/' "$LOADER_CONF"
+    if grep -q '^default ' "$LOADER_CONF"; then
+      sed -i 's/^default .*/default 00-lobo-instalar.conf/' "$LOADER_CONF"
+    else
+      echo 'default 00-lobo-instalar.conf' >> "$LOADER_CONF"
+    fi
+  fi
+fi
+
+# Entrada de boot que roda o instalador direto no tty1 (modo BIOS/syslinux)
+if [ -d "$PROFILE/syslinux" ]; then
+  cat > "$PROFILE/syslinux/lobo-instalar.cfg" <<'SYSINSTALL'
+LABEL loboinstall
+TEXT HELP
+Instalador offline da LOBO OS 2.0: escolha o disco, usuario e senha.
+ATENCAO: o disco escolhido sera totalmente apagado. Se cancelar, a sessao live abre.
+ENDTEXT
+MENU LABEL ^Instalar LOBO OS 2.0 no HD (apaga o disco)
+LINUX /%INSTALL_DIR%/boot/%ARCH%/vmlinuz-linux
+INITRD /%INSTALL_DIR%/boot/%ARCH%/initramfs-linux.img
+APPEND archisobasedir=%INSTALL_DIR% archisosearchuuid=%ARCHISO_UUID% lobo.install=1 %KERNEL_PARAMS%
+SYSINSTALL
+  SYS_CFG="$PROFILE/syslinux/archiso_sys.cfg"
+  if [ -f "$SYS_CFG" ]; then
+    if ! grep -q '^INCLUDE lobo-instalar.cfg$' "$SYS_CFG"; then
+      if grep -q '^INCLUDE archiso_sys-linux.cfg$' "$SYS_CFG"; then
+        sed -i 's|^INCLUDE archiso_sys-linux.cfg$|INCLUDE lobo-instalar.cfg\nINCLUDE archiso_sys-linux.cfg|' "$SYS_CFG"
+      else
+        echo 'INCLUDE lobo-instalar.cfg' >> "$SYS_CFG"
+      fi
+    fi
+    sed -i 's/^DEFAULT arch$/DEFAULT loboinstall/' "$SYS_CFG"
+  fi
 fi
 
 log "6. Executando mkarchiso (pode demorar)"

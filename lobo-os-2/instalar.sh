@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Aplica a Lobo OS 2.0 num Arch Linux já instalado. Uso: sudo bash instalar.sh
+# Aplica o visual da Lobo OS 2.0 num Arch Linux já instalado. Uso: sudo bash instalar.sh
+# Para instalar a LOBO OS completa a partir da ISO, use o menu de boot ("Instalar LOBO OS 2.0 no HD")
+# ou, na sessão live, "sudo lobo-instalar". Quem instala pela ISO não precisa deste script.
 set -euo pipefail
 [ "$(id -u)" -eq 0 ] || { echo "Rode: sudo bash instalar.sh"; exit 1; }
 cd "$(dirname "$0")"
@@ -47,3 +49,4 @@ systemctl enable bluetooth
 systemctl enable power-profiles-daemon
 systemctl enable sddm || echo "Aviso: outra tela de login já está ativa; mantive a atual."
 echo "Pronto. Reinicie e escolha 'Niri' na tela de login."
+echo "Lembrete: para instalar a LOBO OS completa no disco, use a ISO (menu de boot ou sudo lobo-instalar)."

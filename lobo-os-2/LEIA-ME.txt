@@ -3,15 +3,36 @@ LOBO OS 2.0 - NEON (Arch Linux)
 
 O que vem
 - Arch Linux com pacotes atualizados no dia em que você gerar a ISO
+- Instalador offline no HD: entra pelo menu de boot (opção padrão) ou pelo
+  atalho "Instalar LOBO OS no HD" na sessão live; copia o sistema completo
+  para o disco, sem internet e sem archinstall
 - Niri + Noctalia, cores tiradas do seu papel de parede do lobo
 - Janelas arredondadas, borda em degradê ciano/azul com brilho
 - Terminal Kitty translúcido com desfoque, Fastfetch com o lobo e Starship
 - Lançador Vicinae (Mod+Espaço); o "LOBO >" continua no Mod+D
-- Barra no topo, sem dock; arquivos com pré-visualização pela tecla Espaço
+- Barra no topo, sem dock; arquivos com pré-visualização (Nautilus + Sushi)
 - Firefox em português, com Google como página inicial e busca
-- Google Chrome já instalado
+- Google Chrome (quando a ISO é gerada no PC; pelo GitHub a ISO sai sem Chrome)
 - XFCE como sessão reserva
 - Usuário live: lobo / senha: lobo
+
+Instalar no HD (pela ISO, offline)
+  1. Grave a ISO num pendrive (Rufus modo DD ou dd) e dê boot por ele.
+  2. No menu de boot, deixe a opção padrão "Instalar LOBO OS 2.0 no HD
+     (apaga o disco)" ou escolha "Live/Instalador" para primeiro testar.
+  3. No instalador: escolha o disco (o pendrive da ISO é ignorado), digite
+     APAGAR para confirmar, informe usuário e senha (padrão: lobo).
+  4. Aguarde a cópia e a configuração (initramfs, systemd-boot no UEFI ou
+     GRUB no BIOS/Legacy, usuário, rede, som, Bluetooth, SDDM). Ao terminar,
+     remova o pendrive e pressione Enter para reiniciar.
+  - Precisa de pelo menos 16 GB no disco. O disco escolhido é apagado por
+    completo (inclusive Windows, se houver): faça backup antes.
+  - Depois de instalada, a LOBO OS já abre com tudo (Niri + Noctalia, Kitty,
+    Starship, Vicinae, Firefox, XFCE, Wi-Fi, Bluetooth etc.). Não precisa
+    rodar o instalar.sh no sistema novo.
+  - Se preferir instalar de dentro da sessão live (lobo/lobo), use o atalho
+    "Instalar LOBO OS no HD" no lançador ou rode: sudo lobo-instalar
+  - Cancelando o instalador (opção 0), a sessão live abre normalmente.
 
 Gerar a ISO (PC com Arch ou derivada, internet, 15 GB livres)
   bash gerar-no-meu-pc.sh
@@ -21,16 +42,17 @@ Se o Chrome ou o Vicinae falharem ao montar, gere sem eles:
   SEM_CHROME=1 bash gerar-no-meu-pc.sh
   SEM_VICINAE=1 bash gerar-no-meu-pc.sh
 
-Aplicar num Arch já instalado (atualiza o sistema todo)
+Aplicar num Arch já instalado (opcional; atualiza o sistema todo)
   sudo bash instalar.sh
 
-Depois de instalar no HD com o archinstall, rode o instalar.sh no sistema novo
-para levar o visual e os navegadores.
+O instalar.sh serve só para levar o visual para um Arch já instalado.
+Quem instala pela ISO não precisa dele.
 
 Atalhos (Mod = tecla Windows)
-  Mod+B Firefox      Mod+G Chrome       Mod+T Terminal
-  Mod+D Lançador     Mod+Q Fechar       Mod+O Visão geral
-  Mod+F Maximizar    Print Captura      Mod+Shift+E Sair
+  Mod+B Firefox      Mod+G Chrome/Firefox   Mod+T Terminal
+  Mod+D Lançador     Mod+Espaço Vicinae     Mod+Q Fechar
+  Mod+O Visão geral  Mod+F Maximizar         Print Captura
+  Mod+1..9 Áreas     Mod+Shift+/ Atalhos    Mod+Shift+E Sair
 
 Para fazer dentro do Noctalia, como no vídeo da TechBruna
 - Foto de perfil e outras paletas de cores: centro de controle / configurações

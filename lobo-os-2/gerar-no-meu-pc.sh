@@ -44,6 +44,8 @@ fi
 
 echo
 echo "Pronto: lobo-os-arch-x86_64.iso nesta pasta."
-echo "Usuário live: lobo | Senha: lobo (com sudo)."
+echo "Instalador no HD: escolha 'Instalar LOBO OS 2.0 no HD' no menu de boot"
+echo "ou rode 'sudo lobo-instalar' na sessão live."
+echo "Usuário live (se cancelar o instalador): lobo | Senha: lobo (com sudo)."
 echo "Teste primeiro numa máquina virtual (ative aceleração 3D para o Niri)."
 echo "Não grave em HD externo sem confirmar o dispositivo."

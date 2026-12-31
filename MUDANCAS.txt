@@ -39,3 +39,25 @@ MUDANCAS EM RELACAO AO Lobo_OS_Completo.zip ORIGINAL
      btop, htop, mpv, imv, mousepad, xfce4-taskmanager.
    - gerar-no-meu-pc.sh: corrigido "pacman -Sy" para "pacman -Syu".
    - Documentacao (README.md, LEIA-ME.txt) atualizada.
+
+5. Instalador offline no HD (ISO instala de verdade, sem archinstall)
+   - Novo lobo-os-2/lobo-instalar.sh: particiona GPT (ESP de 512 MB no UEFI
+     ou particao bios_grub no BIOS), formata ext4/vfat, copia o rootfs live
+     com rsync (--one-file-system), remove todos os restos do modo live,
+     cria o usuario/senha (grupos wheel, video, audio, input, storage, power,
+     network), gera initramfs com mkinitcpio -P, instala systemd-boot no UEFI
+     (com efibootmgr e fallback EFI/BOOT/BOOTX64.EFI) ou GRUB no BIOS,
+     grava /etc/fstab e ativa NetworkManager, bluetooth,
+     power-profiles-daemon, systemd-resolved, systemd-timesyncd e SDDM.
+   - finalizar-iso.sh: instala /usr/local/bin/lobo-instalar e o atalho
+     "Instalar LOBO OS no HD"; cria lobo-install-mode.service (ativado por
+     lobo.install=1, roda no tty1 antes do SDDM); adiciona a entrada
+     "Instalar LOBO OS 2.0 no HD" no systemd-boot e no syslinux como padrao
+     (a entrada Live/Instalador continua no menu), com textos em portugues;
+     inclui lobo-instalar.sh no kit copiado para /root/lobo-os-2 e nas
+     permissoes da ISO.
+   - A instalacao nao precisa de internet: o sistema instalado ja leva Niri +
+     Noctalia, Kitty, Starship, Vicinae, Firefox, XFCE, Wi-Fi, Bluetooth,
+     power-profiles-daemon, Nautilus/Sushi e todos os utilitarios.
+   - rootfs/etc/motd, gerar-no-meu-pc.sh, README.md, LEIA-ME.txt e
+     PASSO-A-PASSO.txt atualizados para o novo instalador.
