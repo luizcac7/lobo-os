@@ -1,0 +1,41 @@
+LOBO OS 2 Neon — base Xubuntu 26.04.1 (instalável)
+====================================================
+
+ISO: lobo-os-xubuntu-26.04-amd64.iso (inteira, sem partes)
+Tamanho: 5.415.763.968 bytes (5,1 GB)
+SHA-256: d75eaf4da4e960e4d119dc3866caffad33bbea06dc8729142d8e2f906cd948af
+
+O que é: o mesmo projeto LOBO OS 2 Neon, trocando só a base
+Arch pela base Xubuntu 26.04.1 oficial (SHA da base conferido).
+É live E instalável: abre pelo pendrive e tem o instalador
+gráfico do Xubuntu (ubuntu-desktop-bootstrap), com atalho
+"Instalar o LOBO OS" com o ícone do lobo neon.
+
+Mantido do projeto: Niri + Noctalia (sessão padrão), XFCE de
+reserva, Firefox, Wi-Fi (NetworkManager), Bluetooth
+(bluez + Blueman), Kitty translúcido + Starship, Nautilus,
+portal-wlr, wl-clipboard, agente Polkit, power-profiles-daemon,
+imv, mpv, papel de parede do lobo, pt-BR / teclado ABNT2,
+atalhos Mod+T/Enter Kitty, Mod+D fuzzel, Mod+B Firefox,
+volume e brilho nas teclas.
+
+Ícone do lobo neon azul (arte enviada pelo Luiz, sem alteração):
+ícone do sistema em vários tamanhos, tela de login (fundo do
+lobo + imagem do usuário) e atalho do instalador.
+
+Limites honestos:
+- Vicinae NÃO entrou nesta ISO: o download do AppImage oficial
+  travou no proxy durante a geração. Mod+Espaço está configurado,
+  mas sem o Vicinae use Mod+D (fuzzel). Dá para instalar depois.
+- A tela de boot (Plymouth) ainda mostra "xubuntu" (vem do
+  initrd da base).
+- Teste em VM (QEMU sem KVM, 4 GB): bootou, serviços subiram
+  (NetworkManager OK) e chegou à sessão gráfica, que ficou preta
+  na VM sem GPU — igual ao teste de 27/12. Instalador não foi
+  aberto na VM e NÃO foi testado em PC real. Teste live no
+  pendrive antes de instalar.
+
+Scripts desta pasta geram a ISO de novo a partir da base oficial:
+  sudo bash finalizar-iso.sh /caminho/xubuntu-26.04.1-desktop-amd64.iso
+Não rode 1-/2-/3-*.sh direto no seu PC: eles são para o chroot
+do build (ou um Xubuntu 26.04 que você queira transformar).
