@@ -30,9 +30,14 @@ mkdir -p rootfs/usr/share/backgrounds/lobo
 cp -r --no-preserve=ownership rootfs/usr rootfs/etc /
 chmod 755 /usr/local/bin/lobo-wallpaper-xfce
 
-# Papel de parede na tela de login (SDDM, tema elarun)
+# Papel de parede e tema Qt6 na tela de login (SDDM, tema elarun)
 if [ -d /usr/share/sddm/themes/elarun ]; then
   install -Dm644 rootfs/usr/share/backgrounds/lobo-os.png /usr/share/sddm/themes/elarun/images/background.png
+  grep -q '^QtVersion=' /usr/share/sddm/themes/elarun/metadata.desktop || sed -i '/^Theme-API=/a QtVersion=6' /usr/share/sddm/themes/elarun/metadata.desktop
+  sed -i 's|^background=.*|background=/usr/share/sddm/themes/elarun/images/background.png|' /usr/share/sddm/themes/elarun/theme.conf
+  if [ -d /usr/lib/qt6/qml/SddmComponents ]; then
+    install -Dm644 /usr/share/sddm/themes/elarun/angle-down.png /usr/lib/qt6/qml/SddmComponents/angle-down.png
+  fi
 fi
 
 # Copia o visual para o seu usuário (guarda cópia .bak do que já existia)
