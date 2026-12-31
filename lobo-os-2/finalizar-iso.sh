@@ -135,6 +135,15 @@ if [ -n "$IMG" ]; then
 fi
 install -Dm644 /usr/share/lobo-os/bashrc /etc/skel/.bashrc
 install -Dm644 /usr/share/backgrounds/lobo-os.png /usr/share/sddm/themes/elarun/images/background.png
+# Tema elarun no greeter Qt6 (o pacote sddm do Arch só traz as bibliotecas Qt6;
+# sem QtVersion o SDDM tenta abrir o greeter Qt5 e a tela de login fica preta)
+if [ -f /usr/share/sddm/themes/elarun/metadata.desktop ]; then
+  grep -q '^QtVersion=' /usr/share/sddm/themes/elarun/metadata.desktop || sed -i '/^Theme-API=/a QtVersion=6' /usr/share/sddm/themes/elarun/metadata.desktop
+  sed -i 's|^background=.*|background=/usr/share/sddm/themes/elarun/images/background.png|' /usr/share/sddm/themes/elarun/theme.conf
+  if [ -d /usr/lib/qt6/qml/SddmComponents ]; then
+    install -Dm644 /usr/share/sddm/themes/elarun/angle-down.png /usr/lib/qt6/qml/SddmComponents/angle-down.png
+  fi
+fi
 LOBO_CUSTOM
 chmod 755 "$AI/root/customize_airootfs.sh"
 
