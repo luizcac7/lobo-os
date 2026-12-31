@@ -13,4 +13,5 @@ Atalhos (Mod = tecla Windows):
 
 Wi-Fi: NetworkManager (nmtui ou ícone na barra do Noctalia)
 Bluetooth: Blueman (blueman-manager ou ícone na barra)
-Instalar no HD: archinstall
+Instalar no HD: sudo lobo-instalar (ou atalho "Instalar LOBO OS no HD" no lançador)
+No menu de boot da ISO: escolha "Instalar LOBO OS 2.0 no HD" (apaga o disco)
