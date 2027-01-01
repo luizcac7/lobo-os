@@ -39,3 +39,12 @@ Scripts desta pasta geram a ISO de novo a partir da base oficial:
   sudo bash finalizar-iso.sh /caminho/xubuntu-26.04.1-desktop-amd64.iso
 Não rode 1-/2-/3-*.sh direto no seu PC: eles são para o chroot
 do build (ou um Xubuntu 26.04 que você queira transformar).
+
+Correção 31/12/2026 (atalho/instalação/Wi-Fi):
+- "Instalar o LOBO OS" com a logo do lobo no menu (Mod+D),
+  na área de trabalho (Desktop e Área de Trabalho) e aviso
+  ao abrir o live perguntando instalar ou testar primeiro.
+- Apport desligado: sem aviso "O sistema detectou um
+  problema no aplicativo".
+- Wi-Fi: NetworkManager/wpa_supplicant ligados, nm-applet
+  na sessão Niri e rfkill unblock wifi na abertura.

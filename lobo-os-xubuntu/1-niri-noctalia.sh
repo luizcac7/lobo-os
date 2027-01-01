@@ -91,6 +91,9 @@ layout {
 }
 
 spawn-at-startup "noctalia"
+spawn-at-startup "/usr/local/bin/lobo-instalar-aviso"
+spawn-at-startup "nm-applet" "--indicator"
+spawn-at-startup "sh" "-c" "rfkill unblock wifi 2>/dev/null; true"
 spawn-at-startup "/usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1"
 spawn-at-startup "vicinae" "server"
 

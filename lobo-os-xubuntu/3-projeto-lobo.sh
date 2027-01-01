@@ -18,7 +18,7 @@ apt-get install -y kitty nautilus power-profiles-daemon mpv blueman bluez \
 # Vicinae (lançador Mod+Espaço): AppImage oficial extraído, sem FUSE
 if [ ! -x /usr/local/bin/vicinae ]; then
   tmp="$(mktemp -d)"
-  if wget -O "$tmp/Vicinae.AppImage" https://github.com/vicinaehq/vicinae/releases/latest/download/Vicinae.AppImage; then
+  if wget -T 60 -t 2 -O "$tmp/Vicinae.AppImage" https://github.com/vicinaehq/vicinae/releases/latest/download/Vicinae.AppImage; then
     chmod +x "$tmp/Vicinae.AppImage"
     (cd "$tmp" && ./Vicinae.AppImage --appimage-extract >/dev/null 2>&1) || true
     if [ -x "$tmp/squashfs-root/AppRun" ]; then
@@ -67,20 +67,56 @@ for logo in /usr/share/plymouth/themes/xubuntu-logo/logo.png \
   [ -f "$logo" ] && cp /usr/share/icons/hicolor/256x256/apps/lobo-os.png "$logo" || true
 done
 
-# Atalho do instalador com ícone do lobo (live e menu)
-mkdir -p /usr/share/applications /etc/skel/Desktop
+# Atalho do instalador com a logo do lobo: menu de aplicativos
+# (fuzzel Mod+D e menu do XFCE acham "Instalar o LOBO OS") e
+# área de trabalho. O Niri nao mostra icones na area de trabalho
+# e o pt-BR usa "Área de Trabalho" (nao "Desktop"), entao o
+# atalho vai nas duas pastas e ainda abre um aviso no live.
+mkdir -p /usr/share/applications "/etc/skel/Desktop" "/etc/skel/Área de Trabalho"
 cat > /usr/share/applications/instalar-lobo-os.desktop <<'DE'
 [Desktop Entry]
 Type=Application
 Name=Instalar o LOBO OS
 Comment=Instala o LOBO OS no disco
-Exec=ubuntu-desktop-bootstrap
-Icon=lobo-os
+Exec=/snap/bin/ubuntu-desktop-bootstrap
+Icon=/usr/share/pixmaps/lobo-os.png
 Terminal=false
-Categories=System;
+Categories=System;Settings;
+Keywords=instalar;install;lobo;disco;
 DE
-cp /usr/share/applications/instalar-lobo-os.desktop /etc/skel/Desktop/
-chmod 755 /etc/skel/Desktop/instalar-lobo-os.desktop
+cp /usr/share/applications/instalar-lobo-os.desktop "/etc/skel/Desktop/"
+cp /usr/share/applications/instalar-lobo-os.desktop "/etc/skel/Área de Trabalho/"
+chmod 755 "/etc/skel/Desktop/instalar-lobo-os.desktop" \
+          "/etc/skel/Área de Trabalho/instalar-lobo-os.desktop"
+
+# Aviso visivel ao abrir o live (sessao padrao Niri nao tem icones
+# na area de trabalho): pergunta instalar ou testar primeiro.
+# So no live (boot=casper); no sistema instalado nao aparece.
+cat > /usr/local/bin/lobo-instalar-aviso <<'AVISO'
+#!/bin/sh
+grep -q 'boot=casper' /proc/cmdline || exit 0
+[ -x /snap/bin/ubuntu-desktop-bootstrap ] || exit 0
+sleep 3
+if zenity --question --width=420 \
+     --title="Instalar o LOBO OS" \
+     --window-icon=/usr/share/pixmaps/lobo-os.png \
+     --text="Você está testando o LOBO OS pelo pendrive (modo live).\n\nQuer instalar o LOBO OS no disco agora, ou testar primeiro?\n\nDepois, o instalador continua no menu: aperte Mod+D e procure \"Instalar o LOBO OS\"." \
+     --ok-label="Instalar o LOBO OS" \
+     --cancel-label="Testar primeiro"; then
+  exec /snap/bin/ubuntu-desktop-bootstrap
+fi
+AVISO
+chmod 755 /usr/local/bin/lobo-instalar-aviso
+# XFCE: autostart. Niri: spawn-at-startup no config (1-niri-noctalia.sh)
+mkdir -p /etc/xdg/autostart
+cat > /etc/xdg/autostart/instalar-lobo-os.desktop <<'DE'
+[Desktop Entry]
+Type=Application
+Name=Instalar o LOBO OS
+Exec=/usr/local/bin/lobo-instalar-aviso
+Icon=/usr/share/pixmaps/lobo-os.png
+OnlyShowIn=XFCE;
+DE
 
 # Kitty translúcido + Starship + Fastfetch (usuários novos)
 mkdir -p /etc/skel/.config/kitty
@@ -106,5 +142,15 @@ JSON
 # Bluetooth ligado no boot
 systemctl enable bluetooth.service 2>/dev/null || \
   ln -sf /lib/systemd/system/bluetooth.service /etc/systemd/system/multi-user.target.wants/bluetooth.service 2>/dev/null || true
+
+# Sem aviso "O sistema detectou um problema no aplicativo" (apport)
+# no live nem no instalado
+mkdir -p /etc/default
+printf '# LOBO OS: apport desligado\nenabled=0\n' > /etc/default/apport
+systemctl mask apport.service 2>/dev/null || \
+  ln -sf /dev/null /etc/systemd/system/apport.service
+
+# Wi-Fi: NetworkManager + wpa_supplicant ligados no boot
+systemctl enable NetworkManager.service wpa_supplicant.service 2>/dev/null || true
 
 echo "Projeto LOBO aplicado na base Xubuntu."
