@@ -24,7 +24,7 @@ jobs:
         run: |
           docker run --rm --privileged -e SEM_CHROME=1 \
             -v "$PWD/lobo-os-2:/kit" -w /kit archlinux:latest \
-            bash -c "pacman -Syu --noconfirm && bash gerar-no-meu-pc.sh"
+            bash -c "pacman -Syu --noconfirm && bash gerar-arch.sh"
           ls -lh lobo-os-2/*.iso lobo-os-2/*.sha256
 
       - uses: actions/upload-artifact@v4
