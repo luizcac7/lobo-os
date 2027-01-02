@@ -61,3 +61,26 @@ MUDANCAS EM RELACAO AO Lobo_OS_Completo.zip ORIGINAL
      power-profiles-daemon, Nautilus/Sushi e todos os utilitarios.
    - rootfs/etc/motd, gerar-no-meu-pc.sh, README.md, LEIA-ME.txt e
      PASSO-A-PASSO.txt atualizados para o novo instalador.
+
+6. Correcao da tela de login SDDM no modo live (Qt6)
+   - finalizar-iso.sh / instalar.sh: o tema elarun agora declara QtVersion=6
+     no metadata.desktop, usa caminho absoluto para o papel de parede no
+     theme.conf e copia angle-down.png para /usr/lib/qt6/qml/SddmComponents/.
+     Sem isso o SDDM 0.21 tentava abrir o greeter Qt5 (ausente na ISO) e a
+     tela de login ficava preta/congelada no menu iniciar.
+   - ISO validada em UEFI e BIOS/Legacy: menu de boot, live com SDDM Qt6,
+     login lobo/lobo, XFCE reserva e instalacao offline completa no HD
+     (systemd-boot no UEFI e GRUB no BIOS).
+
+7. Correcao do login no Niri em GPUs Intel Haswell/Gen7.5 (Mesa crocus)
+   - Adicionado rootfs/etc/systemd/user/niri.service.d/10-lobo-intel-crocus.conf
+     com INTEL_DEBUG=norbc e bo_reuse=0 no niri.service. Esse e o workaround
+     documentado para o bug do Mesa crocus (Mesa #17211) que causa SIGSEGV em
+     crocus_resource_init_aux_buf() durante glTexImage2D em Intel Haswell/Gen7.5,
+     fazendo o Niri fechar e voltar para a tela de login do SDDM.
+   - Adicionado rootfs/etc/environment.d/90-lobo-intel-crocus.conf com as mesmas
+     variaveis para os demais servicos do usuario systemd.
+   - Os arquivos ficam em rootfs/etc, entao entram automaticamente na ISO
+     (finalizar-iso.sh), na instalacao offline no HD (lobo-instalar.sh) e no
+     instalar.sh em Arch ja instalado. Validado em QEMU no login manual e no
+     autologin do SDDM: o processo niri recebe INTEL_DEBUG=norbc e bo_reuse=0.
